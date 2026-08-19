@@ -1,17 +1,25 @@
 [build-system]
-requires = ["setuptools>=61.0", "tomlkit"]
-build-backend = "pep508_url_version_backend"
-backend-path = ["."]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "serialtool"
-version = "1!0.0.1785931730"
+version = "1!0.0.1787109875"
 description = "Common functions for serial communication"
 authors = [
     { name = "Justin Keogh", email = "github.com@v6y.net" },
 ]
 
-dependencies = []
+dependencies = [
+    "attr",
+    "ipython",
+    "pyserial",
+    "asserttool @ git+https://github.com/jakeogh/asserttool@4bd23a06c2161e488415acde89c29537e6720cc1",
+    "clicktool @ git+https://github.com/jakeogh/clicktool@a9894f9d3a06701c5f73cd8b2794028042c9b420",
+    "eprint @ git+https://github.com/jakeogh/eprint@6ee1deca0c24b684eb5093247d6bd22e11f1b057",
+    "globalverbose @ git+https://github.com/jakeogh/globalverbose@59abc758c18c0b85e9e61c1e14e5a64a81bb220e",
+    "timestamptool @ git+https://github.com/jakeogh/timestamptool@06b7874d6f45c2aef1d9ebfc9c8179994411ddfc",
+]
 license = "ISC"
 requires-python = ">=3.11"
 
@@ -35,15 +43,3 @@ serialtool = [
     "py.typed",
 ]
 
-[tool.pep508-url-version-backend]
-dependencies-indexed = ["ipython", "asserttool>=1!0.0.1785542140", "attr", "pyserial", "clicktool>=1!0.0.1785930957", "timestamptool>=1!0.0.1785931697", "eprint>=1!0.0.1784682565", "globalverbose>=1!0.0.1784686617"]
-dependencies-git = [
-	"ipython",
-	"asserttool @ git+https://github.com/jakeogh/asserttool",
-	"attr",
-	"pyserial",
-	"clicktool @ git+https://github.com/jakeogh/clicktool",
-	"timestamptool @ git+https://github.com/jakeogh/timestamptool",
-	"eprint @ git+https://github.com/jakeogh/eprint",
-	"globalverbose @ git+https://github.com/jakeogh/globalverbose"]
-index-urls = ["jakeogh.github.io", "pip-index"]
