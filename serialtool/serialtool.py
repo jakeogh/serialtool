@@ -19,9 +19,8 @@ from asserttool import ic
 from asserttool import icp
 from clicktool import click_add_options
 from clicktool import click_global_options
-from clicktool import tvicgvd
+from clicktool import tvic
 from eprint import eprint
-from globalverbose import gvd
 from serial.tools import list_ports
 from timestamptool import get_int_timestamp
 from timestamptool import get_timestamp
@@ -48,8 +47,7 @@ def construct_serial_command(
 def construct_serial_command_ack(
     command: bytes,
 ):
-    if gvd:
-        ic(command)
+    ic(command)
     return b"\x06" + command
 
 
@@ -177,8 +175,7 @@ class SerialMinimal:
         # )
 
         discard = self.ser.readall()
-        if gvd:
-            ic(discard)
+        ic(discard)
         self.ser.reset_input_buffer()
         self.ser.reset_output_buffer()
 
@@ -251,8 +248,7 @@ class SerialQueue:
         self.ser.xonxoff = False
 
         discard = self.ser.readall()
-        if gvd:
-            ic(discard)
+        ic(discard)
         self.ser.reset_input_buffer()
         self.ser.reset_output_buffer()
 
@@ -329,11 +325,10 @@ def print_serial_oracle(
     queue_size = 0
 
     while True:
-        if gvd:
-            queue_size = serial_oracle.rx_queue.qsize()
-            if queue_size != last_queue_size:
-                ic(queue_size)
-                last_queue_size = queue_size
+        queue_size = serial_oracle.rx_queue.qsize()
+        if queue_size != last_queue_size:
+            ic(queue_size)
+            last_queue_size = queue_size
         try:
             data = serial_oracle.rx_queue.get(False)
             data = data[0]
@@ -342,12 +337,10 @@ def print_serial_oracle(
             if timestamp:
                 _timestamp = get_timestamp()
                 data = _timestamp.encode("utf8") + b" " + data
-                if gvd:
-                    ic(data)
+                ic(data)
             byte_count_written_to_stdout = sys.stdout.buffer.write(data)
             sys.stdout.buffer.flush()
-            if gvd:
-                ic(byte_count_written_to_stdout)
+            ic(byte_count_written_to_stdout)
         except Empty:
             pass
 
@@ -364,9 +357,8 @@ def read_fifo(io_handle, length: int) -> None | bytes:
     if buffer in {None, b""}:
         pass
     else:
-        if gvd:
-            if buffer is not None:
-                eprint(f"read_fifo() {len(buffer)=} {buffer=}")
+        if buffer is not None:
+            ic(len(buffer), buffer)
 
     return buffer
 
@@ -400,11 +392,10 @@ def print_serial_output(
         terse=terse,
     )
     while True:
-        if gvd:
-            queue_size = rx_queue.qsize()
-            if queue_size != last_queue_size:
-                ic(queue_size)
-                last_queue_size = queue_size
+        queue_size = rx_queue.qsize()
+        if queue_size != last_queue_size:
+            ic(queue_size)
+            last_queue_size = queue_size
         try:
             data = rx_queue.get(False)
             data = data[0]
@@ -413,12 +404,10 @@ def print_serial_output(
             if timestamp:
                 _timestamp = get_timestamp()
                 data = _timestamp.encode("utf8") + b" " + data
-                if gvd:
-                    ic(data)
+                ic(data)
             byte_count_written_to_stdout = sys.stdout.buffer.write(data)
             sys.stdout.buffer.flush()
-            if gvd:
-                ic(byte_count_written_to_stdout)
+            ic(byte_count_written_to_stdout)
         except Empty:
             pass
         if read_tx_from_fifo:
@@ -512,8 +501,7 @@ class SerialOracle:
             except Empty as e:
                 if count != inf:
                     raise e
-                if gvd:
-                    ic("got expected exception Empty, breaking")
+                ic("got expected exception Empty, breaking")
                 break
             if progress:
                 _len = len(self.rx_buffer)
@@ -528,8 +516,7 @@ class SerialOracle:
             ]
         else:
             result = self.rx_buffer[self.rx_buffer_cursor :]
-        if gvd:
-            ic(result)
+        ic(result)
 
         self.rx_buffer_cursor += len(result)
         return result
@@ -552,7 +539,7 @@ class SerialOracle:
         simulate: bool = False,
         progress: bool = False,
     ):
-        if simulate or gvd:
+        if simulate:
             echo = True
         ic(
             command,
@@ -651,17 +638,12 @@ class SerialOracle:
             if len(rx_bytes) > 0:
                 if echo:
                     if len(rx_bytes) > 100:
-                        if gvd:
-                            eprint(
-                                f"serialtool: send_serial_command() {len(rx_bytes)=} {repr(rx_bytes)=}"
-                            )
+                        if self.terse:
+                            eprint(f"{len(rx_bytes)=}")
                         else:
-                            if self.terse:
-                                eprint(f"{len(rx_bytes)=}")
-                            else:
-                                eprint(
-                                    f"serialtool: send_serial_command() {len(rx_bytes)=} {repr(rx_bytes[:100])=}"
-                                )
+                            eprint(
+                                f"serialtool: send_serial_command() {len(rx_bytes)=} {repr(rx_bytes[:100])=}"
+                            )
                     else:
                         if self.terse:
                             eprint(f"{rx_bytes=}")
@@ -780,7 +762,7 @@ class SerialOracle:
             ic(start_time, timeout)
             while True:
                 read_bytes = self._read(count=inf)
-                if gvd and read_bytes:
+                if read_bytes:
                     ic(read_bytes)
                 all_bytes += read_bytes
                 if (time.time() - start_time) > timeout:
@@ -825,7 +807,7 @@ class SerialOracle:
                 raise ValueError(result)
         if len(result) < 10:
             ic(result[0:10])
-        elif gvd:
+        else:
             ic(result)
         return result
 
@@ -836,18 +818,10 @@ class SerialOracle:
         expect_ack: bool,
         data_bytes_expected: int,
     ):
-        if len(result) > 100:
-            if gvd:
-                eprint(
-                    f"serialtool: extract_command_result() {two_byte_command=} {result=} {expect_ack=} {data_bytes_expected=}"
-                )
-            else:
-                if self.terse:
-                    pass
-                else:
-                    eprint(
-                        f"serialtool: extract_command_result() {two_byte_command=} (truncated){result[:100]=} {expect_ack=} {data_bytes_expected=}"
-                    )
+        if len(result) > 100 and not self.terse:
+            eprint(
+                f"serialtool: extract_command_result() {two_byte_command=} (truncated){result[:100]=} {expect_ack=} {data_bytes_expected=}"
+            )
         assert isinstance(two_byte_command, bytes)
         if expect_ack:
             ending_bytes_expected = b"\x06" + two_byte_command
@@ -857,14 +831,9 @@ class SerialOracle:
                         f"serialtool: extract_command_result() {expect_ack=} {-len(ending_bytes_expected)=} {result[-len(ending_bytes_expected) :]=} {ending_bytes_expected=}"
                     )
                 else:
-                    if gvd:
-                        eprint(
-                            f"serialtool: extract_command_result() {expect_ack=} {-len(ending_bytes_expected)=} {result[-len(ending_bytes_expected) :]=} {ending_bytes_expected=}"
-                        )
-                    else:
-                        eprint(
-                            f"serialtool: extract_command_result() {expect_ack=} {-len(ending_bytes_expected)=} (truncated){result[-len(ending_bytes_expected) :100]=} {ending_bytes_expected=}"
-                        )
+                    eprint(
+                        f"serialtool: extract_command_result() {expect_ack=} {-len(ending_bytes_expected)=} (truncated){result[-len(ending_bytes_expected) :100]=} {ending_bytes_expected=}"
+                    )
             assert result[-len(ending_bytes_expected) :] == ending_bytes_expected
             result = result[:-3]
 
@@ -926,12 +895,11 @@ def cli(
     dict_output: bool,
     verbose: bool = False,
 ):
-    tty, verbose = tvicgvd(
+    tty, verbose = tvic(
         ctx=ctx,
         verbose=verbose,
         verbose_inf=verbose_inf,
         ic=ic,
-        gvd=gvd,
     )
 
     if not serial_port:
