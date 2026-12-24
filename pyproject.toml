@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "serialtool"
-version = "1!0.0.1798138029"
+version = "1!0.0.1798138136"
 description = "Common functions for serial communication"
 authors = [
     { name = "Justin Keogh", email = "github.com@v6y.net" },
@@ -14,10 +14,10 @@ dependencies = [
     "attr",
     "ipython",
     "pyserial",
-    "asserttool @ git+https://github.com/jakeogh/asserttool@bfde02dad9bc7f1423b70febf80c2f1780a20624",
-    "clicktool @ git+https://github.com/jakeogh/clicktool@b23b11ec9d4eb7e7b15e19975dfda5da1e31eefb",
+    "asserttool @ git+https://github.com/jakeogh/asserttool@2b030c889bcc78a778380d99ec9a16db0c1d2f97",
+    "clicktool @ git+https://github.com/jakeogh/clicktool@9a6c4d309734ffa9b4b745524a54412df9560ec4",
     "eprint @ git+https://github.com/jakeogh/eprint@6ee1deca0c24b684eb5093247d6bd22e11f1b057",
-    "timestamptool @ git+https://github.com/jakeogh/timestamptool@808d690d975cbc80b81726b1640095abb443c9cd",
+    "timestamptool @ git+https://github.com/jakeogh/timestamptool@babce91c05af6b64e46ca10d4cb67c3abde4e94a",
 ]
 license = "ISC"
 requires-python = ">=3.11"
